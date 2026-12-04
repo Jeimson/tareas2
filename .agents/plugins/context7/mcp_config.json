@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "context7": {
+      "serverUrl": "https://mcp.context7.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ctx7sk-5b667fa0-3165-487e-b548-7415f9611dea"
+      }
+    }
+  }
+}

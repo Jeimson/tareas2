@@ -1,0 +1,367 @@
+@import "tailwindcss";
+@import "./shadcn-theme.css";
+
+/* ==========================================================================
+   Material Design 3 — Dual Theme Token System (Dark default + Light)
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Tonal Surfaces */
+  --md-surface: #0f131a;
+  --md-surface-dim: #0b0e14;
+  --md-surface-container-lowest: #0a0d12;
+  --md-surface-container-low: #161b24;
+  --md-surface-container: #1c222d;
+  --md-surface-container-high: #242b38;
+  --md-surface-container-highest: #2e3646;
+
+  /* Primary */
+  --md-primary: #a8c7fa;
+  --md-primary-bright: #bfd7ff;
+  --md-on-primary: #062e6f;
+  --md-primary-container: #1d3b6e;
+  --md-on-primary-container: #d6e3ff;
+
+  /* Semantic Categories — WCAG AA Verified */
+  --md-cat-personal: #d0bcff;
+  --md-cat-personal-container: #3a236b;
+  --md-cat-personal-on-container: #ede2ff;
+
+  --md-cat-trabajo: #7fd1f5;
+  --md-cat-trabajo-container: #0e4663;
+  --md-cat-trabajo-on-container: #cbefff;
+
+  --md-cat-casa: #8ee0b0;
+  --md-cat-casa-container: #164a33;
+  --md-cat-casa-on-container: #c9f7dc;
+
+  /* Semantic Priorities */
+  --md-prio-alta: #ffb4ab;
+  --md-prio-alta-container: #5e1a18;
+  --md-prio-media: #f6c87a;
+  --md-prio-media-container: #4a3410;
+  --md-prio-baja: #a3aec2;
+  --md-prio-baja-container: #262d3b;
+
+  /* Neutral & Outline */
+  --md-on-surface: #e5e8f0;
+  --md-on-surface-variant: #b9c0ce;
+  --md-outline: #8a92a2;
+  --md-outline-variant: #394254;
+
+  /* Error */
+  --md-error: #ffb4ab;
+  --md-error-container: #690005;
+  --md-on-error-container: #ffdad6;
+
+  /* Adaptive Effects & Elevations */
+  --md-ring-start: #a8c7fa;
+  --md-ring-end: #d0bcff;
+  --md-ambient-primary: rgba(124, 158, 255, 0.13);
+  --md-ambient-secondary: rgba(208, 188, 255, 0.08);
+  --md-shadow-elevation-1: 0 2px 10px rgba(0, 0, 0, 0.24);
+  --md-shadow-elevation-2: 0 10px 30px rgba(0, 0, 0, 0.34);
+  --md-shadow-fab: 0 8px 26px rgba(108, 149, 255, 0.35);
+  --md-state-hover: rgba(229, 232, 240, 0.06);
+  --md-state-active: rgba(229, 232, 240, 0.11);
+  --md-shimmer-base: #161b24;
+  --md-shimmer-highlight: #242b38;
+  --md-time-icon-filter: invert(0.84) sepia(0.14) saturate(1.8) hue-rotate(190deg);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Tonal Surfaces — Crisp Cool Alabaster M3 */
+  --md-surface: #f7f9fc;
+  --md-surface-dim: #eaeff6;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #ffffff;
+  --md-surface-container: #eff3f9;
+  --md-surface-container-high: #e5ecf5;
+  --md-surface-container-highest: #dae2ee;
+
+  /* Primary */
+  --md-primary: #2255a4;
+  --md-primary-bright: #1b468a;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #d8e6ff;
+  --md-on-primary-container: #082454;
+
+  /* Semantic Categories — WCAG AA Verified */
+  --md-cat-personal: #663ea8;
+  --md-cat-personal-container: #ede4ff;
+  --md-cat-personal-on-container: #2c1259;
+
+  --md-cat-trabajo: #0a648f;
+  --md-cat-trabajo-container: #d4effc;
+  --md-cat-trabajo-on-container: #042e45;
+
+  --md-cat-casa: #1b6e47;
+  --md-cat-casa-container: #d2f4e1;
+  --md-cat-casa-on-container: #093621;
+
+  /* Semantic Priorities */
+  --md-prio-alta: #b3261e;
+  --md-prio-alta-container: #fde2df;
+  --md-prio-media: #8a5300;
+  --md-prio-media-container: #fcecc9;
+  --md-prio-baja: #4e5869;
+  --md-prio-baja-container: #e5eaf2;
+
+  /* Neutral & Outline */
+  --md-on-surface: #171c24;
+  --md-on-surface-variant: #495264;
+  --md-outline: #6e788a;
+  --md-outline-variant: #cbd4e2;
+
+  /* Error */
+  --md-error: #b3261e;
+  --md-error-container: #f9dedc;
+  --md-on-error-container: #410e0b;
+
+  /* Adaptive Effects & Elevations */
+  --md-ring-start: #2255a4;
+  --md-ring-end: #663ea8;
+  --md-ambient-primary: rgba(34, 85, 164, 0.08);
+  --md-ambient-secondary: rgba(102, 62, 168, 0.06);
+  --md-shadow-elevation-1: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --md-shadow-elevation-2: 0 12px 32px rgba(15, 23, 42, 0.08);
+  --md-shadow-fab: 0 8px 24px rgba(34, 85, 164, 0.28);
+  --md-state-hover: rgba(23, 28, 36, 0.05);
+  --md-state-active: rgba(23, 28, 36, 0.09);
+  --md-shimmer-base: #eff3f9;
+  --md-shimmer-highlight: #e1e8f2;
+  --md-time-icon-filter: none;
+}
+
+@theme inline {
+  /* Map Tailwind v4 color utilities to live M3 CSS custom properties */
+  --color-surface: var(--md-surface);
+  --color-surface-dim: var(--md-surface-dim);
+  --color-surface-container-lowest: var(--md-surface-container-lowest);
+  --color-surface-container-low: var(--md-surface-container-low);
+  --color-surface-container: var(--md-surface-container);
+  --color-surface-container-high: var(--md-surface-container-high);
+  --color-surface-container-highest: var(--md-surface-container-highest);
+
+  --color-primary: var(--md-primary);
+  --color-primary-bright: var(--md-primary-bright);
+  --color-on-primary: var(--md-on-primary);
+  --color-primary-container: var(--md-primary-container);
+  --color-on-primary-container: var(--md-on-primary-container);
+
+  --color-cat-personal: var(--md-cat-personal);
+  --color-cat-personal-container: var(--md-cat-personal-container);
+  --color-cat-personal-on-container: var(--md-cat-personal-on-container);
+
+  --color-cat-trabajo: var(--md-cat-trabajo);
+  --color-cat-trabajo-container: var(--md-cat-trabajo-container);
+  --color-cat-trabajo-on-container: var(--md-cat-trabajo-on-container);
+
+  --color-cat-casa: var(--md-cat-casa);
+  --color-cat-casa-container: var(--md-cat-casa-container);
+  --color-cat-casa-on-container: var(--md-cat-casa-on-container);
+
+  --color-prio-alta: var(--md-prio-alta);
+  --color-prio-alta-container: var(--md-prio-alta-container);
+  --color-prio-media: var(--md-prio-media);
+  --color-prio-media-container: var(--md-prio-media-container);
+  --color-prio-baja: var(--md-prio-baja);
+  --color-prio-baja-container: var(--md-prio-baja-container);
+
+  --color-on-surface: var(--md-on-surface);
+  --color-on-surface-variant: var(--md-on-surface-variant);
+  --color-outline: var(--md-outline);
+  --color-outline-variant: var(--md-outline-variant);
+
+  --color-error: var(--md-error);
+  --color-error-container: var(--md-error-container);
+  --color-on-error-container: var(--md-on-error-container);
+
+  /* Typography */
+  --font-display: var(--font-outfit), var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+/* ==========================================================================
+   Base & Accessibility
+   ========================================================================== */
+
+html {
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
+}
+
+body {
+  background-color: var(--md-surface);
+  color: var(--md-on-surface);
+  font-family: var(--font-sans);
+  min-height: 100%;
+  overflow-x: hidden;
+  transition: background-color 220ms cubic-bezier(0.2, 0, 0, 1),
+    color 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Accessible focus ring following Material Design 3 focus indicator */
+:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+/* Adaptive Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--md-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--md-surface-container-highest);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--md-outline-variant);
+}
+
+/* Native time input indicator adapts to dark/light */
+input[type="time"]::-webkit-calendar-picker-indicator {
+  filter: var(--md-time-icon-filter);
+  cursor: pointer;
+  opacity: 0.8;
+  transition: opacity 150ms ease;
+}
+
+input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Material Design 3 Ambient Surface, State Layers & Motion
+   ========================================================================== */
+
+.m3-ambient-backdrop {
+  background:
+    radial-gradient(62% 52% at 18% 0%, var(--md-ambient-primary) 0%, transparent 72%),
+    radial-gradient(48% 44% at 84% 8%, var(--md-ambient-secondary) 0%, transparent 70%);
+}
+
+.m3-elevation-1 {
+  box-shadow: var(--md-shadow-elevation-1);
+}
+
+.m3-elevation-2 {
+  box-shadow: var(--md-shadow-elevation-2);
+}
+
+.m3-fab-shadow {
+  box-shadow: var(--md-shadow-fab);
+}
+
+.m3-state-layer {
+  position: relative;
+  overflow: hidden;
+}
+
+.m3-state-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-color: transparent;
+  transition: background-color 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.m3-state-layer:hover::after {
+  background-color: var(--md-state-hover);
+}
+
+.m3-state-layer:active::after {
+  background-color: var(--md-state-active);
+}
+
+@keyframes m3-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes m3-check-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes m3-snackbar-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes m3-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-m3-reveal {
+  animation: m3-reveal 220ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.animate-check-pop {
+  animation: m3-check-pop 240ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.animate-snackbar {
+  animation: m3-snackbar-in 210ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.m3-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--md-shimmer-base) 0%,
+    var(--md-shimmer-highlight) 50%,
+    var(--md-shimmer-base) 100%
+  );
+  background-size: 200% 100%;
+  animation: m3-shimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  .m3-state-layer::after {
+    transition: none;
+  }
+  .animate-m3-reveal,
+  .animate-check-pop,
+  .animate-snackbar,
+  .m3-shimmer {
+    animation: none;
+  }
+}

@@ -1,0 +1,191 @@
+/* ==========================================================================
+   Shadcn Admin (C:\PROYECTOS_REACT\sm) — Isolated OKLCH Theme & Utilities
+   Scoped strictly to .sm-shell so Material Design 3 styles remain untouched.
+   ========================================================================== */
+
+.sm-shell {
+  --sm-radius: 0.625rem;
+  --sm-background: oklch(1 0 0);
+  --sm-foreground: oklch(0.129 0.042 264.695);
+  --sm-card: oklch(1 0 0);
+  --sm-card-foreground: oklch(0.129 0.042 264.695);
+  --sm-popover: oklch(1 0 0);
+  --sm-popover-foreground: oklch(0.129 0.042 264.695);
+  --sm-primary: oklch(0.208 0.042 265.755);
+  --sm-primary-foreground: oklch(0.984 0.003 247.858);
+  --sm-secondary: oklch(0.968 0.007 247.896);
+  --sm-secondary-foreground: oklch(0.208 0.042 265.755);
+  --sm-muted: oklch(0.968 0.007 247.896);
+  --sm-muted-foreground: oklch(0.554 0.046 257.417);
+  --sm-accent: oklch(0.968 0.007 247.896);
+  --sm-accent-foreground: oklch(0.208 0.042 265.755);
+  --sm-destructive: oklch(0.577 0.245 27.325);
+  --sm-destructive-foreground: oklch(0.984 0.003 247.858);
+  --sm-border: oklch(0.929 0.013 255.508);
+  --sm-input: oklch(0.929 0.013 255.508);
+  --sm-ring: oklch(0.704 0.04 256.788);
+  --sm-chart-1: oklch(0.646 0.222 41.116);
+  --sm-chart-2: oklch(0.6 0.118 184.704);
+  --sm-chart-3: oklch(0.398 0.07 227.392);
+  --sm-chart-4: oklch(0.828 0.189 84.429);
+  --sm-chart-5: oklch(0.769 0.188 70.08);
+  --sm-sidebar: oklch(0.984 0.003 247.858);
+  --sm-sidebar-foreground: var(--sm-foreground);
+  --sm-sidebar-accent: var(--sm-accent);
+  --sm-sidebar-accent-foreground: var(--sm-accent-foreground);
+  --sm-sidebar-border: var(--sm-border);
+  --sm-completed-row: #f3f4f6;
+
+  font-family: var(--font-inter), "Inter", ui-sans-serif, system-ui, sans-serif;
+  background-color: var(--sm-background);
+  color: var(--sm-foreground);
+  scrollbar-width: thin;
+  scrollbar-color: var(--sm-border) transparent;
+}
+
+[data-theme="dark"] .sm-shell {
+  --sm-background: oklch(0.129 0.042 264.695);
+  --sm-foreground: oklch(0.984 0.003 247.858);
+  --sm-card: oklch(0.14 0.04 259.21);
+  --sm-card-foreground: oklch(0.984 0.003 247.858);
+  --sm-popover: oklch(0.208 0.042 265.755);
+  --sm-popover-foreground: oklch(0.984 0.003 247.858);
+  --sm-primary: oklch(0.929 0.013 255.508);
+  --sm-primary-foreground: oklch(0.208 0.042 265.755);
+  --sm-secondary: oklch(0.279 0.041 260.031);
+  --sm-secondary-foreground: oklch(0.984 0.003 247.858);
+  --sm-muted: oklch(0.279 0.041 260.031);
+  --sm-muted-foreground: oklch(0.704 0.04 256.788);
+  --sm-accent: oklch(0.279 0.041 260.031);
+  --sm-accent-foreground: oklch(0.984 0.003 247.858);
+  --sm-destructive: oklch(0.704 0.191 22.216);
+  --sm-destructive-foreground: oklch(0.984 0.003 247.858);
+  --sm-border: oklch(1 0 0 / 10%);
+  --sm-input: oklch(1 0 0 / 15%);
+  --sm-ring: oklch(0.551 0.027 264.364);
+  --sm-chart-1: oklch(0.488 0.243 264.376);
+  --sm-chart-2: oklch(0.696 0.17 162.48);
+  --sm-chart-3: oklch(0.769 0.188 70.08);
+  --sm-chart-4: oklch(0.627 0.265 303.9);
+  --sm-chart-5: oklch(0.645 0.246 16.439);
+  --sm-sidebar: oklch(0.115 0.038 264.695);
+  --sm-sidebar-foreground: var(--sm-foreground);
+  --sm-sidebar-accent: var(--sm-accent);
+  --sm-sidebar-accent-foreground: var(--sm-accent-foreground);
+  --sm-sidebar-border: var(--sm-border);
+  --sm-completed-row: oklch(0.22 0.015 260);
+}
+
+.sm-shell * {
+  border-color: var(--sm-border);
+  scrollbar-width: thin;
+  scrollbar-color: var(--sm-border) transparent;
+}
+
+.sm-font-heading {
+  font-family: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+.sm-focus-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--sm-background), 0 0 0 4px var(--sm-ring);
+}
+
+.sm-input {
+  background-color: transparent;
+  border: 1px solid var(--sm-input);
+  color: var(--sm-foreground);
+  border-radius: calc(var(--sm-radius) - 2px);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.sm-input::placeholder {
+  color: var(--sm-muted-foreground);
+}
+
+.sm-input:focus {
+  outline: none;
+  border-color: var(--sm-ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--sm-ring) 30%, transparent);
+}
+
+.sm-card {
+  background-color: var(--sm-card);
+  color: var(--sm-card-foreground);
+  border: 1px solid var(--sm-border);
+  border-radius: calc(var(--sm-radius) + 2px);
+  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+
+.sm-btn-primary {
+  background-color: var(--sm-primary);
+  color: var(--sm-primary-foreground);
+  border-radius: calc(var(--sm-radius) - 2px);
+  transition: opacity 150ms ease, transform 120ms ease;
+}
+
+.sm-btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.sm-btn-outline {
+  background-color: var(--sm-background);
+  color: var(--sm-foreground);
+  border: 1px solid var(--sm-border);
+  border-radius: calc(var(--sm-radius) - 2px);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.sm-btn-outline:hover:not(:disabled) {
+  background-color: var(--sm-accent);
+  color: var(--sm-accent-foreground);
+}
+
+.sm-btn-ghost {
+  background-color: transparent;
+  color: var(--sm-muted-foreground);
+  border-radius: calc(var(--sm-radius) - 2px);
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.sm-btn-ghost:hover:not(:disabled) {
+  background-color: var(--sm-accent);
+  color: var(--sm-accent-foreground);
+}
+
+@keyframes sm-drawer-slide-in {
+  from {
+    transform: translateX(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sm-toast-in {
+  from {
+    transform: translateY(10px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.sm-animate-drawer {
+  animation: sm-drawer-slide-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sm-animate-toast {
+  animation: sm-toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-animate-drawer,
+  .sm-animate-toast {
+    animation: none;
+  }
+}

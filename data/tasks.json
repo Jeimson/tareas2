@@ -1,0 +1,115 @@
+[
+  {
+    "id": "923f9feb-868a-44d0-af8a-22b210397cff",
+    "title": "Preparar presentación de seguimiento semanal",
+    "description": "Actualizar métricas del sprint y compartir el resumen con el equipo.",
+    "category": "trabajo",
+    "priority": "alta",
+    "completed": false,
+    "dueTime": "09:00",
+    "createdAt": "2026-12-03T14:33:43.950Z",
+    "updatedAt": "2026-12-04T18:31:35.648Z",
+    "dueDate": "2026-12-05"
+  },
+  {
+    "id": "6b295016-9f34-4f64-a81c-514975a67bb9",
+    "title": "Sesión de entrenamiento de 45 minutos",
+    "description": "Rutina de movilidad y cardio moderado al terminar la jornada.",
+    "category": "personal",
+    "priority": "alta",
+    "completed": false,
+    "dueTime": "19:00",
+    "createdAt": "2026-12-03T14:18:43.950Z",
+    "updatedAt": "2026-12-03T14:18:43.950Z"
+  },
+  {
+    "id": "14346962-5b3a-43cd-8440-4f5cd193db25",
+    "title": "Revisar correos prioritarios y agenda del día",
+    "description": "Responder mensajes urgentes y confirmar reuniones de la tarde.",
+    "category": "trabajo",
+    "priority": "media",
+    "completed": true,
+    "dueTime": "09:00",
+    "createdAt": "2026-12-03T12:48:43.950Z",
+    "updatedAt": "2026-12-03T13:48:43.950Z"
+  },
+  {
+    "id": "cf465861-7e53-4349-985b-e18cc0e1fb12",
+    "title": "Regar las plantas de la terraza",
+    "category": "casa",
+    "priority": "baja",
+    "completed": true,
+    "dueTime": "08:15",
+    "createdAt": "2026-12-03T11:48:43.950Z",
+    "updatedAt": "2026-12-03T13:18:43.950Z"
+  },
+  {
+    "id": "91b01f63-2b92-470e-803c-999cff8a49e2",
+    "title": "Capacitación de Configuración de Máquina Fiscal",
+    "description": "Toda la configuración de fiscalización y registro de datos de la empresa",
+    "category": "trabajo",
+    "priority": "alta",
+    "completed": false,
+    "createdAt": "2026-12-03T14:58:42.142Z",
+    "updatedAt": "2026-12-03T14:59:02.248Z"
+  },
+  {
+    "id": "516ce4d7-2d18-447e-be4b-41c94b12378a",
+    "title": "Medirme la Presión Arterial y tomarme la pastilla para la tensión",
+    "category": "personal",
+    "priority": "alta",
+    "completed": false,
+    "dueTime": "17:50",
+    "createdAt": "2026-12-03T17:55:44.607Z",
+    "updatedAt": "2026-12-04T17:20:35.760Z",
+    "dueDate": "2026-12-10"
+  },
+  {
+    "id": "939882d2-0cdd-4c36-9ce0-17f3589b15b9",
+    "title": "Medirme la Presión Arterial y tomarme la pastilla para la tensión",
+    "description": "g dthtrh dytj dtyjdychn dgjydyj nd yj dfy dyjtdyj fgn dyj dyn fyndyj tdyj tdyj tydj ydj",
+    "category": "personal",
+    "priority": "media",
+    "completed": false,
+    "dueDate": "2026-12-04",
+    "dueTime": "18:00",
+    "createdAt": "2026-12-04T18:32:36.940Z",
+    "updatedAt": "2026-12-04T18:32:36.940Z"
+  },
+  {
+    "id": "33547a2f-b1fe-44d1-891f-1743270c4f5e",
+    "title": "aaaaaaaaa",
+    "description": "ddddddddddddada d ad ad ad ada a a da",
+    "category": "personal",
+    "priority": "media",
+    "completed": false,
+    "dueDate": "2026-12-06",
+    "dueTime": "08:00",
+    "createdAt": "2026-12-04T18:32:59.533Z",
+    "updatedAt": "2026-12-04T18:32:59.533Z"
+  },
+  {
+    "id": "99b3af9e-aa2b-46ea-9df6-dd66e3801d62",
+    "title": "Preparar presentación de seguimiento semanal",
+    "description": "yj dyjd ryj ry f srtj srt srtjhsrtjsr",
+    "category": "personal",
+    "priority": "alta",
+    "completed": false,
+    "dueDate": "2026-12-04",
+    "dueTime": "20:00",
+    "createdAt": "2026-12-04T18:34:20.753Z",
+    "updatedAt": "2026-12-04T18:34:20.753Z"
+  },
+  {
+    "id": "63f6cd5a-24c7-473c-9069-6167f4d9bbe2",
+    "title": "th dy yrryhrth",
+    "description": "rthrth rth srth srth  st\nhs rth srth\nsrth \nsrth\n srth srth \nrth h dryh\n rdyh \nryj ryj ryj\ny j",
+    "category": "personal",
+    "priority": "alta",
+    "completed": false,
+    "dueDate": "2026-12-05",
+    "dueTime": "08:00",
+    "createdAt": "2026-12-04T18:40:56.038Z",
+    "updatedAt": "2026-12-04T18:40:56.038Z"
+  }
+]
