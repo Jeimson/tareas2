@@ -49,9 +49,9 @@
     "description": "Toda la configuración de fiscalización y registro de datos de la empresa",
     "category": "trabajo",
     "priority": "alta",
-    "completed": false,
+    "completed": true,
     "createdAt": "2026-12-03T14:58:42.142Z",
-    "updatedAt": "2026-12-03T14:59:02.248Z"
+    "updatedAt": "2026-12-07T14:05:04.109Z"
   },
   {
     "id": "516ce4d7-2d18-447e-be4b-41c94b12378a",
@@ -82,11 +82,11 @@
     "description": "ddddddddddddada d ad ad ad ada a a da",
     "category": "personal",
     "priority": "media",
-    "completed": false,
+    "completed": true,
     "dueDate": "2026-12-06",
     "dueTime": "08:00",
     "createdAt": "2026-12-04T18:32:59.533Z",
-    "updatedAt": "2026-12-04T18:32:59.533Z"
+    "updatedAt": "2026-12-07T14:05:01.789Z"
   },
   {
     "id": "99b3af9e-aa2b-46ea-9df6-dd66e3801d62",

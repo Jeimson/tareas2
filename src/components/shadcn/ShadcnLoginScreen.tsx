@@ -71,8 +71,8 @@ export default function ShadcnLoginScreen({
 
   return (
     <div className="sm-shell relative z-10 flex min-h-svh flex-col">
-      {/* Crisp Shadcn Top Header */}
-      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b px-4 sm:px-6" style={{ backgroundColor: "color-mix(in oklab, var(--sm-background) 85%, transparent)", backdropFilter: "blur(8px)" }}>
+      {/* Crisp Shadcn Top Header (h-16) */}
+      <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b px-4 sm:px-6" style={{ backgroundColor: "color-mix(in oklab, var(--sm-background) 85%, transparent)", backdropFilter: "blur(8px)" }}>
         <div className="flex items-center gap-2.5">
           <div
             className="flex h-8 w-8 items-center justify-center rounded-md"
@@ -128,7 +128,7 @@ export default function ShadcnLoginScreen({
               <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3" />
             </svg>
             <span className="sm-font-heading text-lg font-semibold tracking-tight">
-              Shadcn Admin · Tareas
+              Más Productivo y Proactivo
             </span>
           </div>
 

@@ -38,8 +38,11 @@ Controladas desde `src/components/AppShell.tsx` con persistencia en `localStorag
 1. **Material Design 3 (Original):**
    - `src/components/LoginScreen.tsx`, `src/components/TaskManager.tsx`, `src/components/StatsHeader.tsx`, `src/components/TaskForm.tsx`, `src/components/TaskCard.tsx`.
 2. **Shadcn Admin UI (basada en `C:\PROYECTOS_REACT\sm`):**
-   - `src/components/shadcn/ShadcnLoginScreen.tsx`, `src/components/shadcn/ShadcnTaskDashboard.tsx`, `src/app/shadcn-theme.css`.
-   - Paleta OKLCH claro/oscuro, menú izquierdo con tamaño de letra `+2pt` (`text-sm` / `13px`), KPIs superiores con cantidad `+2pt` (`text-[28px]`), filas completadas con fondo gris muy claro (`--sm-completed-row`).
+   - `src/components/shadcn/ShadcnLoginScreen.tsx`, `src/components/shadcn/ShadcnTaskDashboard.tsx`, `src/components/shadcn/ShadcnFacetedFilter.tsx`, `src/components/shadcn/ShadcnDashboardCharts.tsx`, `src/components/shadcn/ShadcnCalendarView.tsx`, `src/components/shadcn/ShadcnTablePagination.tsx`, `src/app/shadcn-theme.css`.
+   - Subtítulo de marca: **Más Productivo y Proactivo**; headers alineados en `h-16`.
+   - Menú izquierdo con tamaño de letra `+2pt` (`text-sm` / `13px`), botones `Dashboard`, `Calendario` y `Crear tarea` (sin fondo), y secciones colapsables con íconos (`Por período`, `Estado`, `Categorías`) expandidas por defecto con animación tipo `CollapsibleContent`.
+   - KPIs superiores con cantidad `+2pt` (`text-[28px]`), dos gráficos debajo (barras de tareas por mes + líneas de completadas/pendientes por semana con selector de semana), barra de búsqueda y 4 filtros desplegables estilo Users (`Período`, `Categoría`, `Estado`, `Prioridad`) con total de resultados a la derecha, paginación estilo Shadcn UI y botón flotante solo-ícono `+` abajo a la derecha.
+   - Sección **Calendario** interactivo (modos `Mes y día` y `Día y hora`), filas completadas con fondo gris muy claro (`--sm-completed-row`).
    - Categorías con colores claros sólidos, texto blanco e íconos consistentes en filtros, creación/edición, tabla y menú: Personal (`#9b72f8`), Trabajo (`#4f94f8`), Casa (`#2ec290`).
 
 ### Componentes Compartidos Clave
