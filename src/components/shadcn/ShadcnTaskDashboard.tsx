@@ -16,6 +16,7 @@ import {
   formatTaskDate,
   getTodayDateString,
   matchesPeriodFilter,
+  toLocalDateString,
 } from "@/lib/task-dates";
 import { useAnimatedOpen } from "@/lib/use-animated-modal";
 import type { AuthUser } from "@/types/auth";
@@ -151,9 +152,9 @@ export default function ShadcnTaskDashboard({
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<"dashboard" | "calendar">(
-    "dashboard"
-  );
+  const [activeSection, setActiveSection] = useState<
+    "dashboard" | "tasks" | "calendar"
+  >("dashboard");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
   const [periodSectionOpen, setPeriodSectionOpen] = useState(true);
@@ -423,10 +424,21 @@ export default function ShadcnTaskDashboard({
     [showToast]
   );
 
+  const todayDateStr = getTodayDateString();
+
   const filteredTasks = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return tasks
       .filter((task) => {
+        if (activeSection === "dashboard") {
+          const createdDate = new Date(task.createdAt);
+          if (
+            Number.isNaN(createdDate.getTime()) ||
+            toLocalDateString(createdDate) !== todayDateStr
+          ) {
+            return false;
+          }
+        }
         if (!matchesPeriodFilter(task, periodFilter)) return false;
         if (
           categoryFilters.length > 0 &&
@@ -466,6 +478,8 @@ export default function ShadcnTaskDashboard({
       });
   }, [
     tasks,
+    activeSection,
+    todayDateStr,
     periodFilter,
     categoryFilters,
     statusFilters,
@@ -528,6 +542,7 @@ export default function ShadcnTaskDashboard({
   useEffect(() => {
     setCurrentPage(1);
   }, [
+    activeSection,
     periodFilter,
     categoryFilters,
     statusFilters,
@@ -541,11 +556,16 @@ export default function ShadcnTaskDashboard({
     return filteredTasks.slice(start, start + pageSize);
   }, [filteredTasks, safeCurrentPage, pageSize]);
 
-  const sidebarContent = (
+  const renderSidebarContent = (collapsed: boolean) => (
     <div className="flex h-full flex-col">
       {/* Sidebar Header (h-16 aligned with dashboard header) */}
-      <div className="flex h-16 items-center gap-2.5 border-b px-4">
+      <div
+        className={`flex h-16 items-center border-b ${
+          collapsed ? "justify-center px-2" : "gap-2.5 px-4"
+        }`}
+      >
         <div
+          title="Gestión de Tareas"
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md"
           style={{
             backgroundColor: "var(--sm-primary)",
@@ -566,25 +586,33 @@ export default function ShadcnTaskDashboard({
             <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" />
           </svg>
         </div>
-        <div className="min-w-0">
-          <p className="sm-font-heading truncate text-sm font-semibold leading-tight">
-            Gestión de Tareas
-          </p>
-          <p
-            className="truncate text-[11px]"
-            style={{ color: "var(--sm-muted-foreground)" }}
-          >
-            Más Productivo y Proactivo
-          </p>
-        </div>
+        {!collapsed && (
+          <div className="min-w-0">
+            <p className="sm-font-heading truncate text-sm font-semibold leading-tight">
+              Gestión de Tareas
+            </p>
+            <p
+              className="truncate text-[11px]"
+              style={{ color: "var(--sm-muted-foreground)" }}
+            >
+              Más Productivo y Proactivo
+            </p>
+          </div>
+        )}
       </div>
 
-      {/* Navigation Groups (+2pt font sizes, collapsible sections expanded by default) */}
-      <div className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        {/* Primary Actions: Dashboard, Calendario & Crear tarea */}
+      {/* Navigation Groups */}
+      <div
+        className={`flex-1 overflow-y-auto py-4 ${
+          collapsed ? "space-y-4 px-2" : "space-y-5 px-3"
+        }`}
+      >
+        {/* Primary Actions: Dashboard, Ver Tareas & Calendario */}
         <div className="space-y-1 border-b pb-4">
           <button
             type="button"
+            title="Dashboard"
+            aria-label="Dashboard"
             onClick={() => {
               setActiveSection("dashboard");
               setPeriodFilter("all");
@@ -595,14 +623,18 @@ export default function ShadcnTaskDashboard({
               setMobileMenuOpen(false);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="sm-focus-ring flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
+            className={`sm-focus-ring flex items-center rounded-md text-sm font-medium transition-colors hover:bg-[var(--sm-sidebar-accent)] hover:text-[var(--sm-sidebar-accent-foreground)] ${
+              collapsed
+                ? "mx-auto h-9 w-9 justify-center p-0"
+                : "w-full gap-2.5 px-2.5 py-2"
+            }`}
             style={{
               backgroundColor:
-                activeSection === "dashboard" && !hasActiveFilters
+                activeSection === "dashboard"
                   ? "var(--sm-sidebar-accent)"
                   : "transparent",
               color:
-                activeSection === "dashboard" && !hasActiveFilters
+                activeSection === "dashboard"
                   ? "var(--sm-sidebar-accent-foreground)"
                   : "var(--sm-foreground)",
             }}
@@ -622,17 +654,73 @@ export default function ShadcnTaskDashboard({
               <rect x="14" y="12" width="7" height="9" rx="1.5" />
               <rect x="3" y="16" width="7" height="5" rx="1.5" />
             </svg>
-            <span>Dashboard</span>
+            {!collapsed && <span>Dashboard</span>}
           </button>
 
           <button
             type="button"
+            title="Ver Tareas"
+            aria-label="Ver Tareas"
+            onClick={() => {
+              setActiveSection("tasks");
+              setPeriodFilter("all");
+              setCategoryFilters([]);
+              setStatusFilters([]);
+              setPriorityFilters([]);
+              setSearchQuery("");
+              setMobileMenuOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className={`sm-focus-ring flex items-center rounded-md text-sm font-medium transition-colors hover:bg-[var(--sm-sidebar-accent)] hover:text-[var(--sm-sidebar-accent-foreground)] ${
+              collapsed
+                ? "mx-auto h-9 w-9 justify-center p-0"
+                : "w-full gap-2.5 px-2.5 py-2"
+            }`}
+            style={{
+              backgroundColor:
+                activeSection === "tasks" && !hasActiveFilters
+                  ? "var(--sm-sidebar-accent)"
+                  : "transparent",
+              color:
+                activeSection === "tasks" && !hasActiveFilters
+                  ? "var(--sm-sidebar-accent-foreground)"
+                  : "var(--sm-foreground)",
+            }}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4 shrink-0"
+              aria-hidden="true"
+            >
+              <path d="M9 6h11" />
+              <path d="M9 12h11" />
+              <path d="M9 18h11" />
+              <path d="m3 6 1.5 1.5L7 5" />
+              <path d="m3 12 1.5 1.5L7 11" />
+              <path d="m3 18 1.5 1.5L7 17" />
+            </svg>
+            {!collapsed && <span>Ver Tareas</span>}
+          </button>
+
+          <button
+            type="button"
+            title="Calendario"
+            aria-label="Calendario"
             onClick={() => {
               setActiveSection("calendar");
               setMobileMenuOpen(false);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="sm-focus-ring flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors hover:bg-[var(--sm-sidebar-accent)] hover:text-[var(--sm-sidebar-accent-foreground)]"
+            className={`sm-focus-ring flex items-center rounded-md text-sm font-medium transition-colors hover:bg-[var(--sm-sidebar-accent)] hover:text-[var(--sm-sidebar-accent-foreground)] ${
+              collapsed
+                ? "mx-auto h-9 w-9 justify-center p-0"
+                : "w-full gap-2.5 px-2.5 py-2"
+            }`}
             style={{
               backgroundColor:
                 activeSection === "calendar"
@@ -657,45 +745,24 @@ export default function ShadcnTaskDashboard({
               <rect x="3" y="4" width="18" height="18" rx="2" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
-            <span>Calendario</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              handleOpenDrawer();
-            }}
-            className="sm-focus-ring flex w-full items-center gap-2.5 rounded-md bg-transparent px-2.5 py-2 text-sm font-medium transition-colors hover:bg-[var(--sm-sidebar-accent)] hover:text-[var(--sm-sidebar-accent-foreground)]"
-            style={{ color: "var(--sm-foreground)" }}
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4 shrink-0"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 8v8M8 12h8" />
-            </svg>
-            <span>Crear tarea</span>
+            {!collapsed && <span>Calendario</span>}
           </button>
         </div>
 
-        {/* Por período (Collapsible, expanded by default) */}
-        <div className="space-y-1">
-          <button
-            type="button"
-            aria-expanded={periodSectionOpen}
-            onClick={() => setPeriodSectionOpen((prev) => !prev)}
-            className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-semibold transition-colors hover:bg-[var(--sm-sidebar-accent)]"
-            style={{ color: "var(--sm-muted-foreground)" }}
-          >
-            <span className="flex items-center gap-2">
+        {collapsed ? (
+          /* Collapsed Icon-Rail Quick Icons (desktop >= 1024px) */
+          <div className="space-y-3">
+            <button
+              type="button"
+              title="Por período"
+              aria-label="Expandir menú para filtrar por período"
+              onClick={() => {
+                setSidebarOpen(true);
+                setPeriodSectionOpen(true);
+              }}
+              className="sm-focus-ring mx-auto flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-[var(--sm-sidebar-accent)]"
+              style={{ color: "var(--sm-muted-foreground)" }}
+            >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -703,95 +770,25 @@ export default function ShadcnTaskDashboard({
                 strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-4 w-4 shrink-0"
+                className="h-4 w-4"
                 aria-hidden="true"
               >
                 <rect x="3" y="4" width="18" height="18" rx="2" />
                 <path d="M16 2v4M8 2v4M3 10h18" />
               </svg>
-              <span>Por período</span>
-            </span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                periodSectionOpen ? "rotate-180" : ""
-              }`}
-              aria-hidden="true"
+            </button>
+
+            <button
+              type="button"
+              title="Estado"
+              aria-label="Expandir menú para filtrar por estado"
+              onClick={() => {
+                setSidebarOpen(true);
+                setStatusSectionOpen(true);
+              }}
+              className="sm-focus-ring mx-auto flex h-9 w-9 items-center justify-center rounded-md transition-colors hover:bg-[var(--sm-sidebar-accent)]"
+              style={{ color: "var(--sm-muted-foreground)" }}
             >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-
-          <div
-            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-              periodSectionOpen
-                ? "grid-rows-[1fr] opacity-100"
-                : "grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="space-y-1 pt-0.5">
-                {PERIOD_OPTIONS.map((opt) => {
-                  const active = periodFilter === opt.value;
-                  return (
-                    <button
-                      key={opt.value}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => {
-                        setActiveSection("dashboard");
-                        setPeriodFilter(opt.value);
-                        setMobileMenuOpen(false);
-                      }}
-                      className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
-                      style={{
-                        backgroundColor: active
-                          ? "var(--sm-sidebar-accent)"
-                          : "transparent",
-                        color: active
-                          ? "var(--sm-sidebar-accent-foreground)"
-                          : "var(--sm-muted-foreground)",
-                      }}
-                    >
-                      <span>
-                        {opt.value === "all"
-                          ? "Todas las tareas"
-                          : `Tareas por ${opt.label.toLowerCase()}`}
-                      </span>
-                      <span
-                        className="rounded-md px-1.5 py-0.5 text-[13px] tabular-nums"
-                        style={{
-                          backgroundColor: active
-                            ? "var(--sm-background)"
-                            : "var(--sm-muted)",
-                          color: "var(--sm-foreground)",
-                        }}
-                      >
-                        {loading ? "–" : periodCounts[opt.value]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Estado (Collapsible, expanded by default) */}
-        <div className="space-y-1">
-          <button
-            type="button"
-            aria-expanded={statusSectionOpen}
-            onClick={() => setStatusSectionOpen((prev) => !prev)}
-            className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-semibold transition-colors hover:bg-[var(--sm-sidebar-accent)]"
-            style={{ color: "var(--sm-muted-foreground)" }}
-          >
-            <span className="flex items-center gap-2">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -799,208 +796,367 @@ export default function ShadcnTaskDashboard({
                 strokeWidth="1.9"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className="h-4 w-4 shrink-0"
+                className="h-4 w-4"
                 aria-hidden="true"
               >
                 <circle cx="12" cy="12" r="9" />
                 <path d="m8.5 12.5 2.5 2.5 4.5-5" />
               </svg>
-              <span>Estado</span>
-            </span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                statusSectionOpen ? "rotate-180" : ""
-              }`}
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
+            </button>
 
-          <div
-            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-              statusSectionOpen
-                ? "grid-rows-[1fr] opacity-100"
-                : "grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="space-y-1 pt-0.5">
-                {(
-                  [
-                    {
-                      value: "all",
-                      label: "Todas las tareas",
-                      count: stats.total,
-                    },
-                    {
-                      value: "pending",
-                      label: "Pendientes",
-                      count: stats.pending,
-                    },
-                    {
-                      value: "completed",
-                      label: "Completadas",
-                      count: stats.completed,
-                    },
-                  ] as const
-                ).map((item) => {
-                  const active =
-                    categoryFilters.length === 0 &&
-                    (item.value === "all"
-                      ? statusFilters.length === 0
-                      : statusFilters.length === 1 &&
-                        statusFilters[0] === item.value);
-                  return (
-                    <button
-                      key={item.value}
-                      type="button"
-                      onClick={() => {
-                        setActiveSection("dashboard");
-                        setStatusFilters(
-                          item.value === "all" ? [] : [item.value]
-                        );
-                        setCategoryFilters([]);
-                        setMobileMenuOpen(false);
-                      }}
-                      className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
-                      style={{
-                        backgroundColor: active
-                          ? "var(--sm-sidebar-accent)"
-                          : "transparent",
-                        color: active
-                          ? "var(--sm-sidebar-accent-foreground)"
-                          : "var(--sm-muted-foreground)",
-                      }}
-                    >
-                      <span>{item.label}</span>
-                      <span
-                        className="rounded-md px-1.5 py-0.5 text-[13px] tabular-nums"
-                        style={{
-                          backgroundColor: active
-                            ? "var(--sm-background)"
-                            : "var(--sm-muted)",
-                          color: "var(--sm-foreground)",
-                        }}
-                      >
-                        {loading ? "–" : item.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+            <div className="space-y-1.5 border-t pt-3">
+              {(["personal", "trabajo", "casa"] as const).map((cat) => {
+                const active =
+                  activeSection === "tasks" &&
+                  categoryFilters.length === 1 &&
+                  categoryFilters[0] === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    title={CATEGORY_LABELS[cat]}
+                    aria-label={`Ver tareas de ${CATEGORY_LABELS[cat]}`}
+                    onClick={() => {
+                      setActiveSection("tasks");
+                      setCategoryFilters(active ? [] : [cat]);
+                    }}
+                    className="sm-focus-ring mx-auto flex h-8 w-8 items-center justify-center rounded-md text-white transition-transform hover:scale-105"
+                    style={{
+                      backgroundColor: CATEGORY_BG_COLORS[cat],
+                      boxShadow: active
+                        ? `0 0 0 2px var(--sm-sidebar), 0 0 0 4px ${CATEGORY_BG_COLORS[cat]}`
+                        : undefined,
+                    }}
+                  >
+                    <CategoryIcon category={cat} className="h-3.5 w-3.5" />
+                  </button>
+                );
+              })}
             </div>
           </div>
-        </div>
-
-        {/* Categorías (Collapsible, expanded by default) */}
-        <div className="space-y-1">
-          <button
-            type="button"
-            aria-expanded={categorySectionOpen}
-            onClick={() => setCategorySectionOpen((prev) => !prev)}
-            className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-semibold transition-colors hover:bg-[var(--sm-sidebar-accent)]"
-            style={{ color: "var(--sm-muted-foreground)" }}
-          >
-            <span className="flex items-center gap-2">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4 shrink-0"
-                aria-hidden="true"
+        ) : (
+          <>
+            {/* Por período (Collapsible, expanded by default) */}
+            <div className="space-y-1">
+              <button
+                type="button"
+                aria-expanded={periodSectionOpen}
+                onClick={() => setPeriodSectionOpen((prev) => !prev)}
+                className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-semibold transition-colors hover:bg-[var(--sm-sidebar-accent)]"
+                style={{ color: "var(--sm-muted-foreground)" }}
               >
-                <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
-                <circle cx="7.5" cy="7.5" r=".75" fill="currentColor" />
-              </svg>
-              <span>Categorías</span>
-            </span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                categorySectionOpen ? "rotate-180" : ""
-              }`}
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
+                <span className="flex items-center gap-2">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="18" rx="2" />
+                    <path d="M16 2v4M8 2v4M3 10h18" />
+                  </svg>
+                  <span>Por período</span>
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    periodSectionOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
 
-          <div
-            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
-              categorySectionOpen
-                ? "grid-rows-[1fr] opacity-100"
-                : "grid-rows-[0fr] opacity-0"
-            }`}
-          >
-            <div className="overflow-hidden">
-              <div className="space-y-1 pt-0.5">
-                {(["personal", "trabajo", "casa"] as const).map((cat) => {
-                  const active =
-                    categoryFilters.length === 1 && categoryFilters[0] === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => {
-                        setActiveSection("dashboard");
-                        setCategoryFilters(active ? [] : [cat]);
-                        setMobileMenuOpen(false);
-                      }}
-                      className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
-                      style={{
-                        backgroundColor: active
-                          ? "var(--sm-sidebar-accent)"
-                          : "transparent",
-                        color: active
-                          ? "var(--sm-sidebar-accent-foreground)"
-                          : "var(--sm-muted-foreground)",
-                      }}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span
-                          className="flex h-5 w-5 items-center justify-center rounded text-white"
-                          style={{ backgroundColor: CATEGORY_BG_COLORS[cat] }}
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                  periodSectionOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="space-y-1 pt-0.5">
+                    {PERIOD_OPTIONS.map((opt) => {
+                      const active =
+                        activeSection === "tasks" && periodFilter === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => {
+                            setActiveSection("tasks");
+                            setPeriodFilter(opt.value);
+                            setMobileMenuOpen(false);
+                          }}
+                          className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
+                          style={{
+                            backgroundColor: active
+                              ? "var(--sm-sidebar-accent)"
+                              : "transparent",
+                            color: active
+                              ? "var(--sm-sidebar-accent-foreground)"
+                              : "var(--sm-muted-foreground)",
+                          }}
                         >
-                          <CategoryIcon category={cat} className="h-3 w-3" />
-                        </span>
-                        <span>{CATEGORY_LABELS[cat]}</span>
-                      </span>
-                      <span className="text-[13px] tabular-nums">
-                        {loading ? "–" : stats.byCat[cat]}
-                      </span>
-                    </button>
-                  );
-                })}
+                          <span>
+                            {opt.value === "all"
+                              ? "Todas las tareas"
+                              : `Tareas por ${opt.label.toLowerCase()}`}
+                          </span>
+                          <span
+                            className="rounded-md px-1.5 py-0.5 text-[13px] tabular-nums"
+                            style={{
+                              backgroundColor: active
+                                ? "var(--sm-background)"
+                                : "var(--sm-muted)",
+                              color: "var(--sm-foreground)",
+                            }}
+                          >
+                            {loading ? "–" : periodCounts[opt.value]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
+
+            {/* Estado (Collapsible, expanded by default) */}
+            <div className="space-y-1">
+              <button
+                type="button"
+                aria-expanded={statusSectionOpen}
+                onClick={() => setStatusSectionOpen((prev) => !prev)}
+                className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-semibold transition-colors hover:bg-[var(--sm-sidebar-accent)]"
+                style={{ color: "var(--sm-muted-foreground)" }}
+              >
+                <span className="flex items-center gap-2">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+                  </svg>
+                  <span>Estado</span>
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    statusSectionOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                  statusSectionOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="space-y-1 pt-0.5">
+                    {(
+                      [
+                        {
+                          value: "all",
+                          label: "Todas las tareas",
+                          count: stats.total,
+                        },
+                        {
+                          value: "pending",
+                          label: "Pendientes",
+                          count: stats.pending,
+                        },
+                        {
+                          value: "completed",
+                          label: "Completadas",
+                          count: stats.completed,
+                        },
+                      ] as const
+                    ).map((item) => {
+                      const active =
+                        activeSection === "tasks" &&
+                        categoryFilters.length === 0 &&
+                        (item.value === "all"
+                          ? statusFilters.length === 0
+                          : statusFilters.length === 1 &&
+                            statusFilters[0] === item.value);
+                      return (
+                        <button
+                          key={item.value}
+                          type="button"
+                          onClick={() => {
+                            setActiveSection("tasks");
+                            setStatusFilters(
+                              item.value === "all" ? [] : [item.value]
+                            );
+                            setCategoryFilters([]);
+                            setMobileMenuOpen(false);
+                          }}
+                          className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
+                          style={{
+                            backgroundColor: active
+                              ? "var(--sm-sidebar-accent)"
+                              : "transparent",
+                            color: active
+                              ? "var(--sm-sidebar-accent-foreground)"
+                              : "var(--sm-muted-foreground)",
+                          }}
+                        >
+                          <span>{item.label}</span>
+                          <span
+                            className="rounded-md px-1.5 py-0.5 text-[13px] tabular-nums"
+                            style={{
+                              backgroundColor: active
+                                ? "var(--sm-background)"
+                                : "var(--sm-muted)",
+                              color: "var(--sm-foreground)",
+                            }}
+                          >
+                            {loading ? "–" : item.count}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Categorías (Collapsible, expanded by default) */}
+            <div className="space-y-1">
+              <button
+                type="button"
+                aria-expanded={categorySectionOpen}
+                onClick={() => setCategorySectionOpen((prev) => !prev)}
+                className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2 py-1.5 text-[13px] font-semibold transition-colors hover:bg-[var(--sm-sidebar-accent)]"
+                style={{ color: "var(--sm-muted-foreground)" }}
+              >
+                <span className="flex items-center gap-2">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-4 w-4 shrink-0"
+                    aria-hidden="true"
+                  >
+                    <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z" />
+                    <circle cx="7.5" cy="7.5" r=".75" fill="currentColor" />
+                  </svg>
+                  <span>Categorías</span>
+                </span>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                    categorySectionOpen ? "rotate-180" : ""
+                  }`}
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${
+                  categorySectionOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }`}
+              >
+                <div className="overflow-hidden">
+                  <div className="space-y-1 pt-0.5">
+                    {(["personal", "trabajo", "casa"] as const).map((cat) => {
+                      const active =
+                        activeSection === "tasks" &&
+                        categoryFilters.length === 1 &&
+                        categoryFilters[0] === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            setActiveSection("tasks");
+                            setCategoryFilters(active ? [] : [cat]);
+                            setMobileMenuOpen(false);
+                          }}
+                          className="sm-focus-ring flex w-full items-center justify-between rounded-md px-2.5 py-2 text-sm font-medium transition-colors"
+                          style={{
+                            backgroundColor: active
+                              ? "var(--sm-sidebar-accent)"
+                              : "transparent",
+                            color: active
+                              ? "var(--sm-sidebar-accent-foreground)"
+                              : "var(--sm-muted-foreground)",
+                          }}
+                        >
+                          <span className="flex items-center gap-2">
+                            <span
+                              className="flex h-5 w-5 items-center justify-center rounded text-white"
+                              style={{
+                                backgroundColor: CATEGORY_BG_COLORS[cat],
+                              }}
+                            >
+                              <CategoryIcon category={cat} className="h-3 w-3" />
+                            </span>
+                            <span>{CATEGORY_LABELS[cat]}</span>
+                          </span>
+                          <span className="text-[13px] tabular-nums">
+                            {loading ? "–" : stats.byCat[cat]}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
+        )}
       </div>
 
       {/* Sidebar Footer: Active User + Logout */}
-      <div className="border-t p-3">
-        <div
-          className="flex items-center justify-between gap-2 rounded-md border p-2"
-          style={{ backgroundColor: "var(--sm-card)" }}
-        >
-          <div className="flex min-w-0 items-center gap-2">
+      <div className={`border-t ${collapsed ? "p-2" : "p-3"}`}>
+        {collapsed ? (
+          <div className="flex flex-col items-center gap-2">
             <span
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold"
+              title={`${user.displayName} (Sesión activa)`}
+              className="flex h-8 w-8 items-center justify-center rounded-md text-xs font-semibold"
               style={{
                 backgroundColor: "var(--sm-primary)",
                 color: "var(--sm-primary-foreground)",
@@ -1008,61 +1164,110 @@ export default function ShadcnTaskDashboard({
             >
               {user.avatarInitials}
             </span>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold">
-                {user.displayName}
-              </p>
-              <p
-                className="truncate text-[11px]"
-                style={{ color: "var(--sm-muted-foreground)" }}
-              >
-                Sesión activa
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            disabled={loggingOut}
-            onClick={async () => {
-              setLoggingOut(true);
-              await onLogout();
-            }}
-            title="Cerrar sesión"
-            aria-label="Cerrar sesión"
-            className="sm-btn-ghost sm-focus-ring flex h-7 w-7 items-center justify-center disabled:opacity-50"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={async () => {
+                setLoggingOut(true);
+                await onLogout();
+              }}
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión"
+              className="sm-btn-ghost sm-focus-ring flex h-8 w-8 items-center justify-center disabled:opacity-50"
             >
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-          </button>
-        </div>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+        ) : (
+          <div
+            className="flex items-center justify-between gap-2 rounded-md border p-2"
+            style={{ backgroundColor: "var(--sm-card)" }}
+          >
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-semibold"
+                style={{
+                  backgroundColor: "var(--sm-primary)",
+                  color: "var(--sm-primary-foreground)",
+                }}
+              >
+                {user.avatarInitials}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold">
+                  {user.displayName}
+                </p>
+                <p
+                  className="truncate text-[11px]"
+                  style={{ color: "var(--sm-muted-foreground)" }}
+                >
+                  Sesión activa
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={async () => {
+                setLoggingOut(true);
+                await onLogout();
+              }}
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión"
+              className="sm-btn-ghost sm-focus-ring flex h-7 w-7 items-center justify-center disabled:opacity-50"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
 
   return (
     <div className="sm-shell relative z-10 flex min-h-svh w-full">
-      {/* Desktop Collapsible Sidebar (Shadcn ease-linear slide transition) */}
+      {/* Desktop Collapsible Sidebar (Shadcn icon-rail w-16 on >= 1024px when collapsed) */}
       <aside
         aria-label="Navegación lateral"
-        className={`hidden shrink-0 overflow-hidden border-r transition-[width,opacity] duration-200 ease-linear motion-reduce:transition-none lg:block ${
-          sidebarOpen ? "w-64 opacity-100" : "w-0 border-r-0 opacity-0"
+        className={`hidden shrink-0 overflow-hidden border-r transition-[width] duration-200 ease-linear motion-reduce:transition-none lg:block ${
+          sidebarOpen ? "w-64" : "w-16"
         }`}
         style={{ backgroundColor: "var(--sm-sidebar)" }}
       >
-        <div className="sticky top-0 h-svh w-64">{sidebarContent}</div>
+        <div
+          className={`sticky top-0 h-svh transition-[width] duration-200 ease-linear motion-reduce:transition-none ${
+            sidebarOpen ? "w-64" : "w-16"
+          }`}
+        >
+          {renderSidebarContent(!sidebarOpen)}
+        </div>
       </aside>
 
       {/* Mobile Sidebar Overlay (Shadcn Sheet 300ms ease-in-out) */}
@@ -1085,7 +1290,7 @@ export default function ShadcnTaskDashboard({
             }`}
             style={{ backgroundColor: "var(--sm-sidebar)" }}
           >
-            {sidebarContent}
+            {renderSidebarContent(false)}
           </aside>
         </div>
       )}
@@ -1101,8 +1306,8 @@ export default function ShadcnTaskDashboard({
             backdropFilter: "blur(8px)",
           }}
         >
-          {/* Left: Original Shadcn PanelLeft Sidebar Toggle + Brand Mark (hidden on mobile header) */}
-          <div className="flex items-center gap-2.5">
+          {/* Left: Original Shadcn PanelLeft Sidebar Toggle only (brand lives in sidebar header) */}
+          <div className="flex items-center">
             <button
               type="button"
               onClick={() => {
@@ -1129,31 +1334,6 @@ export default function ShadcnTaskDashboard({
                 <path d="M9 3v18" />
               </svg>
             </button>
-
-            <span
-              aria-hidden="true"
-              className="hidden h-9 w-9 items-center justify-center rounded-md lg:flex"
-              style={{
-                backgroundColor: "var(--sm-primary)",
-                color: "var(--sm-primary-foreground)",
-              }}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4 w-4"
-              >
-                <path d="M9 11l3 3L21 5" />
-                <path d="M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9" />
-              </svg>
-            </span>
-            <span className="sm-font-heading hidden text-base font-semibold tracking-tight lg:inline">
-              Gestión de Tareas
-            </span>
           </div>
 
           {/* Right Controls: Progress Pill + User + Icon Switcher + Theme + Logout */}
@@ -1196,7 +1376,7 @@ export default function ShadcnTaskDashboard({
               variant="shadcn"
             />
 
-            <ThemeToggle />
+            <ThemeToggle variant="shadcn" />
 
             <button
               type="button"
@@ -1243,19 +1423,24 @@ export default function ShadcnTaskDashboard({
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h1 className="sm-font-heading text-2xl font-bold tracking-tight">
-                    Tareas
+                    {activeSection === "dashboard"
+                      ? "Dashboard"
+                      : "Todas las tareas"}
                   </h1>
                   <p
                     className="text-sm"
                     style={{ color: "var(--sm-muted-foreground)" }}
                   >
-                    Hola, {user.displayName}. Gestiona tus actividades
-                    personales, del trabajo y de casa.
+                    {activeSection === "dashboard"
+                      ? `Hola, ${user.displayName}. Resumen general y tareas creadas hoy.`
+                      : `Hola, ${user.displayName}. Explora y filtra todas tus tareas registradas.`}
                   </p>
                 </div>
               </div>
 
-          {/* 4 Shadcn KPI Cards (+2pt count size) */}
+          {activeSection === "dashboard" && (
+            <>
+              {/* 4 Shadcn KPI Cards (+2pt count size) */}
           <section
             aria-label="Indicadores de tareas"
             className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
@@ -1362,8 +1547,35 @@ export default function ShadcnTaskDashboard({
             </div>
           </section>
 
-          {/* 2 Interactive Charts below KPI Cards: Bar (Monthly) + Line (Weekly) */}
+          {/* 2 Interactive Charts below KPI Cards: Bar (Monthly) + Pie (Category) + Line (Weekly Full-Width) */}
           <ShadcnDashboardCharts tasks={tasks} />
+
+          {/* Section sub-header for Dashboard's today-only tasks */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div>
+              <h2 className="sm-font-heading text-base font-semibold">
+                Tareas creadas hoy
+              </h2>
+              <p
+                className="text-xs"
+                style={{ color: "var(--sm-muted-foreground)" }}
+              >
+                Mostrando únicamente las tareas creadas en el día en curso.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSection("tasks");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="sm-btn-outline h-8 px-3 text-xs font-medium"
+            >
+              Ver todas las tareas
+            </button>
+          </div>
+            </>
+          )}
 
           {/* Users-style DataTableToolbar:
               Mobile -> Row 1: Search (left) + Total results (right) | Row 2: 4 filters on 1 single line
@@ -1742,9 +1954,15 @@ export default function ShadcnTaskDashboard({
                             )}
                           </td>
 
-                          {/* Status with Icon */}
+                          {/* Status with Users-style Outline Badge */}
                           <td className="hidden whitespace-nowrap px-3 py-3 align-top text-xs sm:table-cell">
-                            <span className="inline-flex items-center gap-1.5 font-medium">
+                            <span
+                              className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${
+                                task.completed
+                                  ? "sm-badge-status-completed"
+                                  : "sm-badge-status-pending"
+                              }`}
+                            >
                               {task.completed ? (
                                 <svg
                                   viewBox="0 0 24 24"
@@ -1753,7 +1971,7 @@ export default function ShadcnTaskDashboard({
                                   strokeWidth="2.2"
                                   strokeLinecap="round"
                                   strokeLinejoin="round"
-                                  className="h-4 w-4 text-emerald-600 dark:text-emerald-400"
+                                  className="h-3.5 w-3.5"
                                   aria-hidden="true"
                                 >
                                   <circle cx="12" cy="12" r="9" />
@@ -1767,7 +1985,7 @@ export default function ShadcnTaskDashboard({
                                   strokeWidth="2.1"
                                   strokeLinecap="round"
                                   strokeLinejoin="round"
-                                  className="h-4 w-4 text-amber-500"
+                                  className="h-3.5 w-3.5"
                                   aria-hidden="true"
                                 >
                                   <circle cx="12" cy="12" r="9" />
@@ -1780,16 +1998,16 @@ export default function ShadcnTaskDashboard({
                             </span>
                           </td>
 
-                          {/* Priority */}
+                          {/* Priority with Users-style Outline Badge */}
                           <td className="hidden whitespace-nowrap px-3 py-3 align-top text-xs md:table-cell">
                             <span
-                              className="inline-flex items-center gap-1 font-medium"
-                              style={{
-                                color:
-                                  task.priority === "alta"
-                                    ? "var(--sm-destructive)"
-                                    : "var(--sm-muted-foreground)",
-                              }}
+                              className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${
+                                task.priority === "alta"
+                                  ? "sm-badge-prio-alta"
+                                  : task.priority === "media"
+                                    ? "sm-badge-prio-media"
+                                    : "sm-badge-prio-baja"
+                              }`}
                             >
                               <span aria-hidden="true">
                                 {task.priority === "alta"
@@ -2065,26 +2283,119 @@ export default function ShadcnTaskDashboard({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label
-                    htmlFor="sm-task-priority"
-                    className="block text-xs font-medium"
+                  <span className="block text-xs font-medium">Prioridad</span>
+                  <div
+                    className="grid grid-cols-3 gap-2"
+                    role="radiogroup"
+                    aria-label="Seleccionar prioridad"
                   >
-                    Prioridad
-                  </label>
-                  <select
-                    id="sm-task-priority"
-                    value={priority}
-                    onChange={(e) =>
-                      setPriority(e.target.value as TaskPriority)
-                    }
-                    className="sm-input h-9 w-full px-2.5 text-sm"
-                    style={{ backgroundColor: "var(--sm-background)" }}
-                  >
-                    <option value="alta">Alta</option>
-                    <option value="media">Media</option>
-                    <option value="baja">Baja</option>
-                  </select>
+                    {(
+                      [
+                        {
+                          value: "alta",
+                          label: "Alta",
+                          arrow: "↑",
+                          badgeClass: "sm-badge-prio-alta",
+                        },
+                        {
+                          value: "media",
+                          label: "Media",
+                          arrow: "→",
+                          badgeClass: "sm-badge-prio-media",
+                        },
+                        {
+                          value: "baja",
+                          label: "Baja",
+                          arrow: "↓",
+                          badgeClass: "sm-badge-prio-baja",
+                        },
+                      ] as const
+                    ).map((opt) => {
+                      const active = priority === opt.value;
+                      return (
+                        <button
+                          key={opt.value}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          onClick={() => setPriority(opt.value)}
+                          className={`sm-focus-ring flex items-center justify-center gap-1.5 rounded-md border py-2 text-xs font-medium transition-all ${
+                            opt.badgeClass
+                          } ${active ? "opacity-100" : "opacity-60 hover:opacity-100"}`}
+                          style={{
+                            boxShadow: active
+                              ? "0 0 0 2px var(--sm-background), 0 0 0 3.5px var(--sm-ring)"
+                              : undefined,
+                          }}
+                        >
+                          <span aria-hidden="true">{opt.arrow}</span>
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                {editingTaskId && (() => {
+                  const editingCurrent = tasks.find(
+                    (t) => t.id === editingTaskId
+                  );
+                  if (!editingCurrent) return null;
+                  return (
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium">
+                        Estado actual
+                      </span>
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleTask(editingCurrent)}
+                          title="Cambiar estado de la tarea"
+                          className={`sm-focus-ring inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-opacity hover:opacity-85 ${
+                            editingCurrent.completed
+                              ? "sm-badge-status-completed"
+                              : "sm-badge-status-pending"
+                          }`}
+                        >
+                          {editingCurrent.completed ? (
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.2"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            >
+                              <circle cx="12" cy="12" r="9" />
+                              <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+                            </svg>
+                          ) : (
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="2.1"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              className="h-3.5 w-3.5"
+                              aria-hidden="true"
+                            >
+                              <circle cx="12" cy="12" r="9" />
+                              <path d="M12 7v5l3 2" />
+                            </svg>
+                          )}
+                          <span>
+                            {editingCurrent.completed
+                              ? "Completada"
+                              : "Pendiente"}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
 
                 <CalendarTimePicker
                   dueDate={dueDate}

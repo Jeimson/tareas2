@@ -183,6 +183,62 @@
   animation: sm-toast-in 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
+/* Shadcn Users Status-style outline badges (Estado & Prioridad) */
+.sm-shell .sm-badge-status-completed {
+  background-color: rgba(46, 194, 144, 0.14);
+  color: #065f46;
+  border-color: rgba(46, 194, 144, 0.45);
+}
+[data-theme="dark"] .sm-shell .sm-badge-status-completed {
+  background-color: rgba(46, 194, 144, 0.16);
+  color: #6ee7b7;
+  border-color: rgba(46, 194, 144, 0.35);
+}
+
+.sm-shell .sm-badge-status-pending {
+  background-color: rgba(245, 158, 11, 0.14);
+  color: #92400e;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+[data-theme="dark"] .sm-shell .sm-badge-status-pending {
+  background-color: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.sm-shell .sm-badge-prio-alta {
+  background-color: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+  border-color: rgba(239, 68, 68, 0.35);
+}
+[data-theme="dark"] .sm-shell .sm-badge-prio-alta {
+  background-color: rgba(239, 68, 68, 0.22);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.sm-shell .sm-badge-prio-media {
+  background-color: rgba(56, 189, 248, 0.16);
+  color: #0c4a6e;
+  border-color: rgba(56, 189, 248, 0.45);
+}
+[data-theme="dark"] .sm-shell .sm-badge-prio-media {
+  background-color: rgba(56, 189, 248, 0.18);
+  color: #bae6fd;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+
+.sm-shell .sm-badge-prio-baja {
+  background-color: rgba(163, 163, 163, 0.22);
+  color: #404040;
+  border-color: rgba(163, 163, 163, 0.45);
+}
+[data-theme="dark"] .sm-shell .sm-badge-prio-baja {
+  background-color: rgba(163, 163, 163, 0.16);
+  color: #d4d4d4;
+  border-color: rgba(163, 163, 163, 0.35);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sm-animate-drawer,
   .sm-animate-toast {

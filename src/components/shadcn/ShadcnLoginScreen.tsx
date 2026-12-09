@@ -106,7 +106,7 @@ export default function ShadcnLoginScreen({
             onToggleUiStyle={onToggleUiStyle}
             variant="shadcn"
           />
-          <ThemeToggle />
+          <ThemeToggle variant="shadcn" />
         </div>
       </header>
 

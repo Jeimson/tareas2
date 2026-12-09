@@ -94,11 +94,11 @@
     "description": "yj dyjd ryj ry f srtj srt srtjhsrtjsr",
     "category": "personal",
     "priority": "alta",
-    "completed": false,
+    "completed": true,
     "dueDate": "2026-12-04",
     "dueTime": "20:00",
     "createdAt": "2026-12-04T18:34:20.753Z",
-    "updatedAt": "2026-12-04T18:34:20.753Z"
+    "updatedAt": "2026-12-07T15:35:32.230Z"
   },
   {
     "id": "63f6cd5a-24c7-473c-9069-6167f4d9bbe2",
@@ -106,10 +106,22 @@
     "description": "rthrth rth srth srth  st\nhs rth srth\nsrth \nsrth\n srth srth \nrth h dryh\n rdyh \nryj ryj ryj\ny j",
     "category": "personal",
     "priority": "alta",
-    "completed": false,
+    "completed": true,
     "dueDate": "2026-12-05",
     "dueTime": "08:00",
     "createdAt": "2026-12-04T18:40:56.038Z",
-    "updatedAt": "2026-12-04T18:40:56.038Z"
+    "updatedAt": "2026-12-07T15:35:26.666Z"
+  },
+  {
+    "id": "f7da699e-020b-40c8-ac19-d70d5cac766c",
+    "title": "th dfth",
+    "description": "th dth",
+    "category": "trabajo",
+    "priority": "media",
+    "completed": false,
+    "dueDate": "2026-12-09",
+    "dueTime": "18:00",
+    "createdAt": "2026-12-07T15:36:18.752Z",
+    "updatedAt": "2026-12-07T15:36:18.752Z"
   }
 ]

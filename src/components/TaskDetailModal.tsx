@@ -21,10 +21,22 @@ const CATEGORY_LABELS: Record<TaskCategory, string> = {
   casa: "Casa",
 };
 
+const CATEGORY_COLORS: Record<TaskCategory, string> = {
+  personal: "#9b72f8",
+  trabajo: "#4f94f8",
+  casa: "#2ec290",
+};
+
 const PRIORITY_LABELS: Record<TaskPriority, string> = {
   alta: "Alta",
   media: "Media",
   baja: "Baja",
+};
+
+const PRIORITY_ARROWS: Record<TaskPriority, string> = {
+  alta: "↑",
+  media: "→",
+  baja: "↓",
 };
 
 export default function TaskDetailModal({
@@ -84,30 +96,60 @@ export default function TaskDetailModal({
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium"
-                  style={{ borderColor: "var(--sm-border)" }}
+                  className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-semibold text-white"
+                  style={{ backgroundColor: CATEGORY_COLORS[task.category] }}
                 >
                   {CATEGORY_LABELS[task.category]}
                 </span>
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium"
-                  style={{
-                    backgroundColor: "var(--sm-secondary)",
-                    color: "var(--sm-secondary-foreground)",
-                  }}
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                    task.priority === "alta"
+                      ? "sm-badge-prio-alta"
+                      : task.priority === "media"
+                        ? "sm-badge-prio-media"
+                        : "sm-badge-prio-baja"
+                  }`}
                 >
-                  Prioridad {PRIORITY_LABELS[task.priority]}
+                  <span aria-hidden="true">{PRIORITY_ARROWS[task.priority]}</span>
+                  <span>Prioridad {PRIORITY_LABELS[task.priority]}</span>
                 </span>
                 <span
-                  className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium"
-                  style={{
-                    backgroundColor: task.completed
-                      ? "color-mix(in oklab, var(--sm-chart-2) 18%, transparent)"
-                      : "color-mix(in oklab, var(--sm-chart-3) 18%, transparent)",
-                    color: "var(--sm-foreground)",
-                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium ${
+                    task.completed
+                      ? "sm-badge-status-completed"
+                      : "sm-badge-status-pending"
+                  }`}
                 >
-                  {task.completed ? "Completada" : "Pendiente"}
+                  {task.completed ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-3.5 w-3.5"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                  )}
+                  <span>{task.completed ? "Completada" : "Pendiente"}</span>
                 </span>
               </div>
               <h2
