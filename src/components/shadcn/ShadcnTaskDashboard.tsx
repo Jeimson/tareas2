@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import CalendarTimePicker from "@/components/CalendarTimePicker";
 import FeedbackModal, {
   type FeedbackModalState,
@@ -37,6 +37,8 @@ interface ShadcnTaskDashboardProps {
   onLogout: () => Promise<void>;
   uiStyle: UiStyle;
   onToggleUiStyle: () => void;
+  initialTasks?: Task[] | null;
+  onTasksSync?: (tasks: Task[]) => void;
 }
 
 type StatusFilter = "all" | "pending" | "completed";
@@ -147,9 +149,11 @@ export default function ShadcnTaskDashboard({
   onLogout,
   uiStyle,
   onToggleUiStyle,
+  initialTasks = null,
+  onTasksSync,
 }: ShadcnTaskDashboardProps) {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks ?? []);
+  const [loading, setLoading] = useState(initialTasks === null);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<
@@ -216,8 +220,18 @@ export default function ShadcnTaskDashboard({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
+  const hasInitialTasksRef = useRef(initialTasks !== null);
+
+  useEffect(() => {
+    if (!loading && onTasksSync) {
+      onTasksSync(tasks);
+    }
+  }, [tasks, loading, onTasksSync]);
+
   const fetchTasks = useCallback(async () => {
-    setLoading(true);
+    if (!hasInitialTasksRef.current) {
+      setLoading(true);
+    }
     try {
       const response = await fetch("/api/tasks", { cache: "no-store" });
       if (!response.ok) throw new Error("Error al cargar tareas");
@@ -226,6 +240,7 @@ export default function ShadcnTaskDashboard({
     } catch {
       showToast("No se pudieron cargar las tareas.", "error");
     } finally {
+      hasInitialTasksRef.current = true;
       setLoading(false);
     }
   }, [showToast]);

@@ -7,6 +7,7 @@ import TaskManager from "@/components/TaskManager";
 import ShadcnLoginScreen from "@/components/shadcn/ShadcnLoginScreen";
 import ShadcnTaskDashboard from "@/components/shadcn/ShadcnTaskDashboard";
 import type { AuthUser } from "@/types/auth";
+import type { Task } from "@/types/task";
 
 interface AppShellProps {
   initialUser: AuthUser | null;
@@ -17,6 +18,7 @@ const UI_STYLE_STORAGE_KEY = "ui_style";
 export default function AppShell({ initialUser }: AppShellProps) {
   const [user, setUser] = useState<AuthUser | null>(initialUser);
   const [uiStyle, setUiStyle] = useState<UiStyle>("m3");
+  const [sharedTasks, setSharedTasks] = useState<Task[] | null>(null);
 
   useEffect(() => {
     try {
@@ -46,6 +48,7 @@ export default function AppShell({ initialUser }: AppShellProps) {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
       setUser(null);
+      setSharedTasks(null);
     }
   }, []);
 
@@ -75,6 +78,8 @@ export default function AppShell({ initialUser }: AppShellProps) {
         onLogout={handleLogout}
         uiStyle={uiStyle}
         onToggleUiStyle={handleToggleUiStyle}
+        initialTasks={sharedTasks}
+        onTasksSync={setSharedTasks}
       />
     );
   }
@@ -85,6 +90,8 @@ export default function AppShell({ initialUser }: AppShellProps) {
       onLogout={handleLogout}
       uiStyle={uiStyle}
       onToggleUiStyle={handleToggleUiStyle}
+      initialTasks={sharedTasks}
+      onTasksSync={setSharedTasks}
     />
   );
 }

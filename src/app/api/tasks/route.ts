@@ -53,7 +53,15 @@ export async function GET(
     }
 
     const tasks = await listTasks({ category, status });
-    return NextResponse.json<TasksListResponse>({ tasks }, { status: 200 });
+    return NextResponse.json<TasksListResponse>(
+      { tasks },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate, max-age=0",
+        },
+      }
+    );
   } catch (error) {
     console.error("[GET /api/tasks] Error al obtener tareas:", error);
     return NextResponse.json<ApiErrorResponse>(

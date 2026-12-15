@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { matchesPeriodFilter } from "@/lib/task-dates";
 import { useAnimatedOpen } from "@/lib/use-animated-modal";
 import type {
@@ -31,6 +31,8 @@ interface TaskManagerProps {
   onLogout?: () => Promise<void>;
   uiStyle?: UiStyle;
   onToggleUiStyle?: () => void;
+  initialTasks?: Task[] | null;
+  onTasksSync?: (tasks: Task[]) => void;
 }
 
 type StatusFilter = "all" | "pending" | "completed";
@@ -96,9 +98,11 @@ export default function TaskManager({
   onLogout,
   uiStyle = "m3",
   onToggleUiStyle,
+  initialTasks = null,
+  onTasksSync,
 }: TaskManagerProps) {
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [tasks, setTasks] = useState<Task[]>(initialTasks ?? []);
+  const [loading, setLoading] = useState(initialTasks === null);
   const [loggingOut, setLoggingOut] = useState(false);
   const [deletingIds, setDeletingIds] = useState<Record<string, boolean>>({});
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("all");
@@ -137,9 +141,20 @@ export default function TaskManager({
     return () => window.clearTimeout(timer);
   }, [snackbar]);
 
+  const hasInitialTasksRef = useRef(initialTasks !== null);
+
+  // Keep AppShell shared tasks synced whenever tasks change
+  useEffect(() => {
+    if (!loading && onTasksSync) {
+      onTasksSync(tasks);
+    }
+  }, [tasks, loading, onTasksSync]);
+
   // Initial load from GET /api/tasks
   const fetchTasks = useCallback(async () => {
-    setLoading(true);
+    if (!hasInitialTasksRef.current) {
+      setLoading(true);
+    }
     try {
       const response = await fetch("/api/tasks", { cache: "no-store" });
       if (!response.ok) {
@@ -153,6 +168,7 @@ export default function TaskManager({
         "error"
       );
     } finally {
+      hasInitialTasksRef.current = true;
       setLoading(false);
     }
   }, [showSnackbar]);

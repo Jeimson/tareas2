@@ -12,7 +12,7 @@ Este archivo conserva el contexto de arquitectura, diseño y reglas de trabajo d
 - **Framework:** Next.js 15 (App Router) + React 19 + TypeScript estricto
 - **Estilos:** Tailwind CSS v4 (`src/app/globals.css` para M3 + `src/app/shadcn-theme.css` aislado bajo `.sm-shell` para Shadcn Admin)
 - **Fuentes (`next/font/google` en `src/app/layout.tsx`):** `Outfit` + `Plus Jakarta Sans` (M3) e `Inter` + `Manrope` (Shadcn)
-- **Persistencia:** Archivo JSON local `data/tasks.json` (`src/lib/tasks-store.ts`), con soporte para `TASKS_FILE_PATH` en pruebas y fallback automático a `os.tmpdir()` en entorno serverless de Netlify.
+- **Persistencia:** Archivo JSON local `data/tasks.json` en desarrollo/pruebas (`TASKS_FILE_PATH`) y almacenamiento persistente en la nube **`@netlify/blobs`** (`store: "gestion-de-tareas"`, `consistency: "strong"`) en producción sobre Netlify (`src/lib/tasks-store.ts`).
 - **Pruebas:** `node:test` nativo en `tests/api.test.mjs` (`npm test`).
 
 ## Autenticación y Usuarios

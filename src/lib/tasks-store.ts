@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { getStore } from "@netlify/blobs";
 import type { TaskStatusFilter } from "@/lib/task-validation";
 import type {
   CreateTaskInput,
@@ -18,6 +19,27 @@ const PRIORITY_WEIGHT: Record<TaskPriority, number> = {
 };
 
 let writeQueue: Promise<void> = Promise.resolve();
+
+const NETLIFY_STORE_NAME = "gestion-de-tareas";
+const NETLIFY_TASKS_KEY = "tasks";
+
+function shouldUseNetlifyBlobs(): boolean {
+  if (process.env.TASKS_FILE_PATH?.trim()) {
+    return false;
+  }
+  return (
+    process.env.NETLIFY === "true" ||
+    Boolean(process.env.NETLIFY_BLOBS_CONTEXT) ||
+    Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME)
+  );
+}
+
+function getNetlifyTasksStore() {
+  return getStore({
+    name: NETLIFY_STORE_NAME,
+    consistency: "strong",
+  });
+}
 
 function getTasksFilePath(): string {
   const envPath = process.env.TASKS_FILE_PATH?.trim();
@@ -113,6 +135,16 @@ function isNodeError(error: unknown): error is NodeJS.ErrnoException {
 }
 
 async function writeTasksAtomic(tasks: Task[]): Promise<void> {
+  if (shouldUseNetlifyBlobs()) {
+    try {
+      const store = getNetlifyTasksStore();
+      await store.setJSON(NETLIFY_TASKS_KEY, tasks);
+      return;
+    } catch {
+      // Fallback to filesystem if Netlify Blobs context is unavailable
+    }
+  }
+
   const tasksFile = getTasksFilePath();
   const dataDir = path.dirname(tasksFile);
 
@@ -147,6 +179,25 @@ async function writeTasksAtomic(tasks: Task[]): Promise<void> {
 }
 
 async function readTasksUnlocked(): Promise<Task[]> {
+  if (shouldUseNetlifyBlobs()) {
+    try {
+      const store = getNetlifyTasksStore();
+      const stored = (await store.get(NETLIFY_TASKS_KEY, {
+        type: "json",
+      })) as unknown;
+
+      if (Array.isArray(stored)) {
+        return stored as Task[];
+      }
+
+      const seedTasks = createSeedTasks();
+      await store.setJSON(NETLIFY_TASKS_KEY, seedTasks);
+      return seedTasks;
+    } catch {
+      // Fallback to filesystem if Netlify Blobs context is unavailable
+    }
+  }
+
   const tasksFile = getTasksFilePath();
 
   try {
@@ -172,6 +223,24 @@ async function readTasksUnlocked(): Promise<Task[]> {
 
 async function readTasksSafe(): Promise<Task[]> {
   await writeQueue;
+
+  if (shouldUseNetlifyBlobs()) {
+    try {
+      const store = getNetlifyTasksStore();
+      const stored = (await store.get(NETLIFY_TASKS_KEY, {
+        type: "json",
+      })) as unknown;
+
+      if (Array.isArray(stored)) {
+        return stored as Task[];
+      }
+
+      return withWriteLock(async () => readTasksUnlocked());
+    } catch {
+      // Fallback to filesystem if Netlify Blobs context is unavailable
+    }
+  }
+
   const tasksFile = getTasksFilePath();
 
   try {
