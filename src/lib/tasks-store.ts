@@ -22,6 +22,7 @@ let writeQueue: Promise<void> = Promise.resolve();
 
 const NETLIFY_STORE_NAME = "gestion-de-tareas";
 const NETLIFY_TASKS_KEY = "tasks";
+const BLOBS_REQUEST_TIMEOUT_MS = 8_000;
 
 function shouldUseNetlifyBlobs(): boolean {
   if (process.env.TASKS_FILE_PATH?.trim()) {
@@ -34,10 +35,25 @@ function shouldUseNetlifyBlobs(): boolean {
   );
 }
 
+const blobsFetch: typeof fetch = async (input, init) => {
+  const response = await fetch(input, {
+    ...init,
+    cache: "no-store",
+    signal: init?.signal ?? AbortSignal.timeout(BLOBS_REQUEST_TIMEOUT_MS),
+  });
+  if (!response.ok && response.status !== 404) {
+    console.error(
+      `[tasks-store] Netlify Blobs HTTP ${response.status} (${init?.method ?? "GET"})`
+    );
+  }
+  return response;
+};
+
 function getNetlifyTasksStore() {
   return getStore({
     name: NETLIFY_STORE_NAME,
     consistency: "strong",
+    fetch: blobsFetch,
   });
 }
 
@@ -134,17 +150,7 @@ function isNodeError(error: unknown): error is NodeJS.ErrnoException {
   return error instanceof Error && "code" in error;
 }
 
-async function writeTasksAtomic(tasks: Task[]): Promise<void> {
-  if (shouldUseNetlifyBlobs()) {
-    try {
-      const store = getNetlifyTasksStore();
-      await store.setJSON(NETLIFY_TASKS_KEY, tasks);
-      return;
-    } catch {
-      // Fallback to filesystem if Netlify Blobs context is unavailable
-    }
-  }
-
+async function writeTasksToFile(tasks: Task[]): Promise<void> {
   const tasksFile = getTasksFilePath();
   const dataDir = path.dirname(tasksFile);
 
@@ -178,6 +184,21 @@ async function writeTasksAtomic(tasks: Task[]): Promise<void> {
   }
 }
 
+async function writeTasksAtomic(tasks: Task[]): Promise<void> {
+  if (shouldUseNetlifyBlobs()) {
+    try {
+      const store = getNetlifyTasksStore();
+      await store.setJSON(NETLIFY_TASKS_KEY, tasks);
+      return;
+    } catch (error) {
+      console.error("[tasks-store] Error escribiendo en Netlify Blobs:", error);
+      // Fallback to filesystem if Netlify Blobs context is unavailable
+    }
+  }
+
+  await writeTasksToFile(tasks);
+}
+
 async function readTasksUnlocked(): Promise<Task[]> {
   if (shouldUseNetlifyBlobs()) {
     try {
@@ -193,7 +214,8 @@ async function readTasksUnlocked(): Promise<Task[]> {
       const seedTasks = createSeedTasks();
       await store.setJSON(NETLIFY_TASKS_KEY, seedTasks);
       return seedTasks;
-    } catch {
+    } catch (error) {
+      console.error("[tasks-store] Error leyendo en Netlify Blobs (locked):", error);
       // Fallback to filesystem if Netlify Blobs context is unavailable
     }
   }
@@ -214,7 +236,7 @@ async function readTasksUnlocked(): Promise<Task[]> {
   } catch (error) {
     if (isNodeError(error) && error.code === "ENOENT") {
       const seedTasks = createSeedTasks();
-      await writeTasksAtomic(seedTasks);
+      await writeTasksToFile(seedTasks);
       return seedTasks;
     }
     throw error;
@@ -236,7 +258,8 @@ async function readTasksSafe(): Promise<Task[]> {
       }
 
       return withWriteLock(async () => readTasksUnlocked());
-    } catch {
+    } catch (error) {
+      console.error("[tasks-store] Error leyendo en Netlify Blobs:", error);
       // Fallback to filesystem if Netlify Blobs context is unavailable
     }
   }
